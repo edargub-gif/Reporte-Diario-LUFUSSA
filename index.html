@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Reporte – Tanques + Separadoras (Histórico)</title>
+<style>
+  body{margin:0;font-family:system-ui,Segoe UI,Roboto,Arial;background:#0b3450;color:#fff;}
+  .container{max-width:1200px;margin:auto;padding:15px;}
+  .card{background:#fff;color:#111;border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);}
+  h2{margin:0 0 14px 0;}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media (max-width:900px){ .grid{grid-template-columns:1fr;} }
+  label{font-size:13px;color:#374151;display:block;margin:6px 0 4px;}
+  input{width:100%;padding:10px;border-radius:12px;border:1px solid #d1d5db;outline:none;font-size:14px;}
+  input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15);}
+  button{padding:10px 14px;border:none;border-radius:12px;cursor:pointer;font-weight:800;margin-top:10px;background:#2563eb;color:#fff;}
+  .btnRow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px;}
+  .secondary{background:#111827;color:#fff;}
+  .ghost{background:#e5e7eb;color:#111;}
+  .danger{background:#b91c1c;color:#fff;}
+  .error{color:#b91c1c;font-weight:800;margin-top:10px;}
+  canvas{width:100%;margin-top:18px;border-radius:14px;background:#0b3b57;}
+  .hint{font-size:12px;color:#6b7280;margin-top:6px;}
+  .section{margin-top:18px;border-top:1px solid #e5e7eb;padding-top:14px;}
+  table{width:100%;border-collapse:collapse;margin-top:8px;}
+  th,td{padding:10px;border-bottom:1px solid #e5e7eb;font-size:13px;text-align:left;}
+  th{background:#f3f4f6;color:#111827;position:sticky;top:0;}
+  .tableWrap{max-height:260px;overflow:auto;border:1px solid #e5e7eb;border-radius:12px;}
+  .rowLink{color:#2563eb;cursor:pointer;font-weight:700;}
+  .muted{color:#6b7280;}
+  .pill{display:inline-block;padding:3px 10px;border-radius:999px;background:#eef2ff;color:#1e40af;font-weight:800;font-size:12px;}
+
+  #canvas{max-width:100%; height:auto; display:block;}
+  #previewImg{max-width:100%; height:auto; object-fit:contain; display:block;}
+
+
+#embedTrendCanvas1,#embedTrendCanvas2{max-width:100%;height:auto;display:block;background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));border-radius:14px;}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+</head>
+
+
+<body>
+<div class="container">
+  <div class="card">
+    <h2>Reporte Diario – Tanques de Lodos y Separadoras <span class="pill">Con historial</span></h2>
+
+    <div class="grid" style="margin-bottom:6px;">
+      <div>
+        <label>Fecha</label>
+        <input type="date" id="fecha">
+      </div>
+<div>
+<label>Generando (MW)</label>
+<input type="number" step="0.1" id="generando" placeholder="MW">
+</div>
+<div>
+<label>Disponible (MW)</label>
+<input type="number" step="0.1" id="disponible" placeholder="MW">
+</div>
+      <div>
+        <label>Nivel Reservorio (%)</label>
+        <input type="number" step="0.1" id="reservorio" placeholder="0 - 100">
+      </div>
+      <div>
+        <label>Pozo Marillal</label>
+        <select id="pozo_marillal"><option value="OFF" selected>OFF</option><option value="ON">ON</option></select>
+      </div>
+      <div>
+        <label>Pozo Banco</label>
+        <select id="pozo_banco"><option value="OFF" selected>OFF</option><option value="ON">ON</option></select>
+      </div>
+
+      
+    </div>
+
+    <div class="grid">
+      <div>
+        <h3 style="margin:8px 0 6px 0;">Tanques (m³)</h3>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;">
+          <div><label>Concentrado (Cap 125)</label><input type="number" id="conc" placeholder="m³" min="0" step="0.1"></div>
+          <div><label>Buffer (Cap 55)</label><input type="number" id="buff" placeholder="m³" min="0" step="0.1"></div>
+          <div><label>Sólidos (Cap 18)</label><input type="number" id="soli" placeholder="m³" min="0" step="0.1"></div>
+          <div><label>Aceitosa (Cap 90)</label><input type="number" id="acei" placeholder="m³" min="0" step="0.1"></div>
+          <div><label>QAD (Cap 90)</label><input type="number" id="qad" placeholder="m³" min="0" step="0.1"></div>
+          <div><label>Texaco Wesa (Cap 90)</label><input type="number" id="tex" placeholder="m³" min="0" step="0.1"></div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin:8px 0 6px 0;">Separadoras HFO (m³/h)</h3>
+        <div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;">
+          <div><label>BJJ-901</label><input type="number" id="s901" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-902</label><input type="number" id="s902" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-903</label><input type="number" id="s903" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-905</label><input type="number" id="s905" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-906</label><input type="number" id="s906" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-907</label><input type="number" id="s907" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-909</label><input type="number" id="s909" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-910</label><input type="number" id="s910" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>BJJ-911</label><input type="number" id="s911" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>Frecuencia (Hz)</label><input type="number" id="freq" placeholder="Hz" min="0" step="0.1"></div><div><label>R/O 901 (m³/h)</label><input type="number" id="ro901" placeholder="m³/h" min="0" step="0.1"></div><div><label>R/O 902 (m³/h)</label><input type="number" id="ro902" placeholder="m³/h" min="0" step="0.1"></div>
+          <div><label>RBA (Agua tratada) (m³)</label><input type="number" step="0.1" id="rba" placeholder="0 - 35"></div>
+          
+          <div><label>Reactor WESA (pulg)</label><input type="number" step="0.1" id="reactor_wesa_in" placeholder="0 - 60"></div>
+          <div><label>SENITEC</label>
+            <select id="senitec" style="margin-left:80px;">
+              <option value="OFF" selected>OFF</option>
+              <option value="ON">ON</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    <div class="grid" style="margin-top:14px;grid-template-columns:1fr;">
+<div>
+        <label>Observación</label>
+        <input type="text" id="obs" placeholder="(Opcional)">
+      </div>
+    </div>
+
+<div class="btnRow">
+      <button onclick="generarYGuardar()">Generar Imagen + Guardar Día</button>
+      <button class="secondary" onclick="descargarPNG()">Descargar PNG</button>
+      <button class="ghost" onclick="limpiarFormulario()">Limpiar formulario</button>
+      <button class="ghost" onclick="exportarCSVDia()">Exportar CSV del día</button>
+      <button class="ghost" onclick="triggerImport()">Importar CSV</button>
+      <input id="csvFile" type="file" accept=".csv,text/csv" style="display:none" />
+      <button class="ghost" onclick="exportarCSV()">Exportar CSV</button>
+      <button class="ghost" onclick="irHistorialTanques()">Historial por tanque</button>
+      <button class="danger" onclick="borrarHistorial()">Borrar historial</button>
+      <span class="muted" id="status"></span>
+    
+      <button class="btn secondary" type="button" onclick="abrirWhatsApp()">Abrir WhatsApp</button>
+    </div>
+
+    <div id="errorMsg" class="error"></div>
+    <div class="hint">Los registros se guardan en este dispositivo (localStorage). Si borras datos del navegador, se pierde.</div>
+
+    <canvas id="canvas" width="1800" height="2550"></canvas>
+    <div class="section">
+      <h3 style="margin:14px 0 6px 0;">Tendencia de tanques</h3>
+      <div class="muted">Selecciona hasta 2 tanques para ver su comportamiento histórico debajo de la imagen.</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0 12px 0;">
+        <label for="embedTrend1" class="muted" style="font-weight:700;">Gráfica 1:</label>
+        <select id="embedTrend1" style="min-width:220px;"></select>
+        <label for="embedTrend2" class="muted" style="font-weight:700;">Gráfica 2:</label>
+        <select id="embedTrend2" style="min-width:220px;"></select>
+        <button class="ghost" type="button" onclick="renderEmbeddedTrendCharts()">Actualizar gráficas</button>
+      </div>
+      <div class="tableWrap" style="margin-bottom:14px;">
+        <canvas id="embedTrendCanvas1" width="1600" height="420"></canvas>
+      </div>
+      <div class="tableWrap">
+        <canvas id="embedTrendCanvas2" width="1600" height="420"></canvas>
+      </div>
+    </div>
+
+
+    <div class="section">
+      <h3 style="margin:0 0 6px 0;">Historial de días registrados</h3>
+      <div class="muted">Clic en una fecha para cargarla y regenerar el reporte.</div>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:140px;">Fecha</th>
+              <th>Obs</th>
+              <th style="width:160px;">Producción total</th>
+              <th style="width:120px;">Frecuencia</th>
+              <th style="width:120px;">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="histBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "reporte_diario_registros_v1";
+
+  const CAP = { CONC:125, BUFF:55, SOLI:18, ACEI:90, QAD:90, TEX:90 , RBA:35 };
+  const REACTOR_WESA_MAX_IN = 60;
+  const GAL_TO_M3 = 0.00378541;
+  const REACTOR_WESA_CAP_GAL = 600 + (60*40);
+  const REACTOR_WESA_LOW_IN = 35;
+
+  function reactorWesaGallons(inches){
+    const n = clamp(Number(inches)||0, 0, REACTOR_WESA_MAX_IN);
+    // 600 gal en pirámide + 40 gal por pulgada en el cubo (60 pulg)
+    return 600 + (n * 40);
+  }
+  function reactorWesaInchesFromGallons(gal){
+    const g = Math.max(0, Number(gal)||0);
+    return clamp((g - 600) / 40, 0, REACTOR_WESA_MAX_IN);
+  }
+
+  const cv = document.getElementById("canvas");
+  let ctx = cv.getContext("2d");
+
+
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function pct(v,c){
+    const n = Number(v);
+    if(!Number.isFinite(n) || c<=0) return 0;
+    return clamp((n/c)*100, 0, 100);
+  }
+  function fmtDate(v){
+    if(!v) return "";
+    const p = v.split("-");
+    if(p.length !== 3) return v;
+    const y=p[0], m=p[1], d=p[2];
+    return d + "/" + m + "/" + y;
+  }
+  function setDefaultDate(){
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth()+1).padStart(2,"0");
+    const dd = String(d.getDate()).padStart(2,"0");
+    document.getElementById("fecha").value = yyyy + "-" + mm + "-" + dd;
+  }
+  function roundRect(x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function validarTanques(tanques){
+    for(const t of tanques){
+      if(t.v > t.c) return "Error: " + t.n + " (" + t.v.toFixed(1) + " m³) excede capacidad (" + t.c + " m³).";
+      if(t.v < 0) return "Error: " + t.n + " no puede ser negativo.";
+    }
+    return null;
+  }
+
+function validarSeparadoras(separadoras){
+    // Límite de caudal por separadora
+    const LIM = 12; // m³/h
+    for(const s of separadoras){
+      const v = Number(s.v);
+      if(Number.isFinite(v) && v > LIM){
+        return "Error: " + s.n + " (" + v.toFixed(1) + " m³/h) excede el límite de " + LIM + " m³/h. Corrige el valor antes de generar el informe.";
+      }
+      if(v < 0){
+        return "Error: " + s.n + " no puede ser negativo.";
+      }
+    }
+    return null;
+  }
+
+
+function validarRO(ro901, ro902){
+    const LIM = 5; // m³/h máximo permitido
+    if(Number(ro901) > LIM){
+      return "Error: R/O 901 excede el límite de " + LIM + " m³/h.";
+    }
+    if(Number(ro902) > LIM){
+      return "Error: R/O 902 excede el límite de " + LIM + " m³/h.";
+    }
+    return null;
+  }
+
+  function getDataFromInputs(){
+    const fecha = document.getElementById("fecha").value;
+    const obs = document.getElementById("obs").value.trim();
+    const generando = Number(document.getElementById("generando")?.value || 0);
+    const disponible = Number(document.getElementById("disponible")?.value || 0);
+    const reservorio = Number(document.getElementById("reservorio")?.value || 0);
+    const pozoMarillal = (document.getElementById("pozo_marillal")?.value || "OFF");
+    const pozoBanco = (document.getElementById("pozo_banco")?.value || "OFF");
+    const ro901 = Number(document.getElementById("ro901")?.value || 0);
+    const ro902 = Number(document.getElementById("ro902")?.value || 0);
+    const senitec = (document.getElementById("senitec")?.value || "OFF");
+    const reactorWesaIn = Number(document.getElementById("reactor_wesa_in")?.value || 0);
+    const reactorWesaGal = reactorWesaGallons(reactorWesaIn);
+
+    const tanques = [
+      {n:"CONCENTRADO", v:Number(document.getElementById("conc").value || 0), c:CAP.CONC, col:"#2b2b2b"},
+      {n:"BUFFER",      v:Number(document.getElementById("buff").value || 0), c:CAP.BUFF, col:"#6b7280"},
+      {n:"SOLIDOS",     v:Number(document.getElementById("soli").value || 0), c:CAP.SOLI, col:"#9ca3af"},
+      {n:"ACEITOSA",    v:Number(document.getElementById("acei").value || 0), c:CAP.ACEI, col:"#c9c9c9"},
+      {n:"QAD",         v:Number(document.getElementById("qad").value  || 0), c:CAP.QAD,  col:"#b45309"},
+      {n:"TEXACO WESA", v:Number(document.getElementById("tex").value  || 0), c:CAP.TEX,  col:"#f97316"},
+          {n:"RBA",         v:Number(document.getElementById("rba")?.value || 0), c:CAP.RBA, col:"#2563eb"},
+      {n:"REACTOR WESA", v:reactorWesaGal * GAL_TO_M3, c:REACTOR_WESA_CAP_GAL * GAL_TO_M3, col:"#0891b2"},
+    ];
+
+    const separadoras = [
+      {n:"BJJ-901", v:Number(document.getElementById("s901").value || 0)},
+      {n:"BJJ-902", v:Number(document.getElementById("s902").value || 0)},
+      {n:"BJJ-903", v:Number(document.getElementById("s903").value || 0)},
+      {n:"BJJ-905", v:Number(document.getElementById("s905").value || 0)},
+      {n:"BJJ-906", v:Number(document.getElementById("s906").value || 0)},
+      {n:"BJJ-907", v:Number(document.getElementById("s907").value || 0)},
+      {n:"BJJ-909", v:Number(document.getElementById("s909").value || 0)},
+      {n:"BJJ-910", v:Number(document.getElementById("s910").value || 0)},
+      {n:"BJJ-911", v:Number(document.getElementById("s911").value || 0)},
+    ];
+    const freqHz = Number(document.getElementById("freq").value || 0);
+    const totalProd = separadoras.reduce((a,s)=>a + s.v, 0);
+
+    return { fecha, obs, tanques, separadoras, freqHz, totalProd, ro901, ro902, senitec, generando, disponible, reservorio, pozoMarillal, pozoBanco, reactorWesaIn, reactorWesaGal };
+  }
+
+  // ====== DIBUJO 3D (misma estética que veníamos usando) ======
+  function drawCylinder3D(opts){
+    const x=opts.x, y=opts.y, w=opts.w, h=opts.h, fillPct=opts.fillPct, name=opts.name, fillColor=opts.fillColor;
+    const r = w/2;
+    const topH = Math.max(16, Math.round(w*0.23));
+    const bottomY = y + h;
+
+    // sombra base
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.ellipse(x+r, bottomY + topH*0.25, r*0.95, topH*0.35, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // vidrio
+    const glass = ctx.createLinearGradient(x, 0, x+w, 0);
+    glass.addColorStop(0.00, "rgba(255,255,255,0.08)");
+    glass.addColorStop(0.14, "rgba(255,255,255,0.30)");
+    glass.addColorStop(0.32, "rgba(255,255,255,0.10)");
+    glass.addColorStop(0.58, "rgba(0,0,0,0.18)");
+    glass.addColorStop(0.82, "rgba(255,255,255,0.18)");
+    glass.addColorStop(1.00, "rgba(255,255,255,0.10)");
+
+    ctx.save();
+    ctx.fillStyle = glass;
+    ctx.beginPath();
+    ctx.moveTo(x, y + topH/2);
+    ctx.lineTo(x, bottomY - topH/2);
+    ctx.ellipse(x+r, bottomY - topH/2, r, topH/2, 0, Math.PI, 0, true);
+    ctx.lineTo(x+w, y + topH/2);
+    ctx.ellipse(x+r, y + topH/2, r, topH/2, 0, 0, Math.PI, true);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.45)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // líquido
+    const liquidH = (h - topH) * (fillPct/100);
+    const liquidTop = bottomY - liquidH;
+
+    const liqGrad = ctx.createLinearGradient(x, 0, x+w, 0);
+    liqGrad.addColorStop(0.00, "rgba(255,255,255,0.14)");
+    liqGrad.addColorStop(0.22, fillColor);
+    liqGrad.addColorStop(0.55, "rgba(0,0,0,0.25)");
+    liqGrad.addColorStop(0.85, fillColor);
+    liqGrad.addColorStop(1.00, "rgba(255,255,255,0.10)");
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x, y + topH/2);
+    ctx.lineTo(x, bottomY - topH/2);
+    ctx.ellipse(x+r, bottomY - topH/2, r, topH/2, 0, Math.PI, 0, true);
+    ctx.lineTo(x+w, y + topH/2);
+    ctx.closePath();
+    ctx.clip();
+
+    ctx.fillStyle = liqGrad;
+    ctx.fillRect(x, liquidTop, w, bottomY - liquidTop);
+
+    // menisco
+    ctx.globalAlpha = 0.75;
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.beginPath();
+    ctx.ellipse(x+r, liquidTop, r*0.98, topH*0.45, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    ctx.globalAlpha = 0.92;
+    ctx.fillStyle = fillColor;
+    ctx.beginPath();
+    ctx.ellipse(x+r, liquidTop, r*0.98, topH*0.40, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // highlight
+    ctx.globalAlpha = 0.30;
+    const hi = ctx.createLinearGradient(x + w*0.10, 0, x + w*0.34, 0);
+    hi.addColorStop(0, "rgba(255,255,255,0.00)");
+    hi.addColorStop(0.5, "rgba(255,255,255,0.70)");
+    hi.addColorStop(1, "rgba(255,255,255,0.00)");
+    ctx.fillStyle = hi;
+    ctx.fillRect(x + w*0.06, y + topH*0.10, w*0.34, h - topH*0.20);
+    ctx.restore();
+
+    // % label
+    ctx.save();
+    const label = Math.round(fillPct) + "%";
+    const lx = x + r;
+    let ly = liquidTop - 16;
+    if(fillPct > 85) ly = y + topH + 30;
+    if(fillPct < 12) ly = bottomY - topH - 14;
+
+    // Texto más grande + sombreado (sin mover posiciones)
+    ctx.font = "900 30px system-ui";
+    ctx.textAlign = "center";
+
+    // contorno sutil para contraste
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.strokeText(label, lx, ly);
+
+    // sombra suave
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 2;
+
+    ctx.fillStyle = "#fff";
+    ctx.fillText(label, lx, ly);
+    ctx.restore();
+
+    // name
+    ctx.save();
+    ctx.fillStyle = "#e5e7eb";
+    ctx.font = "bold 32px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(name, x + r, bottomY + 40);
+    ctx.restore();
+    ctx.textAlign = "left";
+  }
+
+  function drawHeader(fecha, obs, generando, disponible, reservorio, pozoMarillal, pozoBanco){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.fillStyle = "#0b3b57";
+    ctx.fillRect(0,0,cv.width,cv.height);
+
+    ctx.fillStyle = "rgba(255,255,255,0.96)";
+    roundRect(70, 55, cv.width-140, 140, 18);
+    ctx.fill();
+
+    ctx.fillStyle = "#57b55a";
+    roundRect(70, 55, cv.width-140, 76, 18);
+    ctx.fill();
+
+    ctx.fillStyle = "#0b1f2a";
+    ctx.font = "bold 34px system-ui";
+    ctx.fillText(fmtDate(fecha), 100, 110);
+
+    ctx.font = "bold 30px system-ui";
+    ctx.fillText("REPORTE DIARIO", 600, 110);
+
+    // Potencia en parte blanca inferior del header (una fila)
+    ctx.font = "bold 28px system-ui";
+    ctx.fillStyle = "#0b1f2a";
+    const bombas = [];
+    if(String(pozoMarillal||"OFF")==="ON") bombas.push("Marillal");
+    if(String(pozoBanco||"OFF")==="ON") bombas.push("Pozo del Banco");
+    const bombasTxt = bombas.length ? (" | Bomba en servicio: " + bombas.join(", ")) : "";
+    const resTxt = "Nivel Reservorio: " + (Number(reservorio||0)).toFixed(0) + "%";
+    const potText = "Generando: " + (Number(generando||0)).toFixed(1) + " MW   |   Disponible: " + (Number(disponible||0)).toFixed(1) + " MW   |   " + resTxt + bombasTxt;
+    ctx.fillText(potText, 100, 185);
+
+    
+      }
+
+  function drawTwoTables(tanques, separadoras, freqHz){
+    const xLeft = 90;
+    const xRight = cv.width/2 + 20;
+    const yTop = 340;
+    const tableW = cv.width/2 - 120;
+    const headerH = 54;
+    const rowH = 46;
+    const radius = 14;
+
+    const ro901 = Number(document.getElementById("ro901")?.value || 0);
+    const ro902 = Number(document.getElementById("ro902")?.value || 0);
+    const sen = (document.getElementById("senitec")?.value || "OFF");
+    const rbaTank = Array.isArray(tanques) ? tanques.find(t=>t.n==="RBA") : null;
+    const displayTanques = Array.isArray(tanques) ? tanques.filter(t=>t.n!=="RBA") : [];
+
+    // filas izquierda: tanques (sin RBA) + espacio + título ósmosis + RO901 + RO902 + RBA + SENITEC
+    const rowsLeft = displayTanques.length + 5;
+    const rowsRight = separadoras.length + 2;
+    const maxRows = Math.max(rowsLeft, rowsRight);
+
+    ctx.save();
+    ctx.fillStyle="rgba(255,255,255,0.98)";
+    roundRect(xLeft, yTop, tableW, headerH, radius); ctx.fill();
+    roundRect(xRight, yTop, tableW, headerH, radius); ctx.fill();
+
+    ctx.strokeStyle="rgba(17,24,39,0.12)";
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(xLeft+16, yTop+headerH); ctx.lineTo(xLeft+tableW-16, yTop+headerH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(xRight+16, yTop+headerH); ctx.lineTo(xRight+tableW-16, yTop+headerH); ctx.stroke();
+
+    ctx.fillStyle="#111827";
+    ctx.font="bold 40px system-ui";
+
+    const L1=xLeft+22, L2=xLeft+tableW-220, L3=xLeft+tableW-120;
+    const R1=xRight+22, R2=xRight+tableW-40;
+
+    ctx.textAlign="left"; ctx.fillText("TANQUES", L1, yTop+36);
+    ctx.textAlign="right"; ctx.fillText("NIVEL (m³)", L2, yTop+36); ctx.fillText("%", L3, yTop+36);
+
+    ctx.textAlign="left"; ctx.fillText("SEPARADORAS HFO", R1, yTop+36);
+    ctx.textAlign="right"; ctx.fillText("PROD (m³/h)", R2, yTop+36);
+    ctx.restore();
+
+    let yy = yTop + headerH + 12;
+    const totalProd = separadoras.reduce((a,s)=>a+s.v,0);
+
+    for(let i=0;i<maxRows;i++){
+      const bg = (i%2===0) ? "rgba(255,255,255,0.94)" : "rgba(255,255,255,0.86)";
+
+      ctx.fillStyle=bg;
+      roundRect(xLeft, yy, tableW, rowH, 12); ctx.fill();
+      roundRect(xRight, yy, tableW, rowH, 12); ctx.fill();
+
+      ctx.strokeStyle="rgba(17,24,39,0.10)";
+      ctx.lineWidth=1;
+      roundRect(xLeft, yy, tableW, rowH, 12); ctx.stroke();
+      roundRect(xRight, yy, tableW, rowH, 12); ctx.stroke();
+
+      ctx.fillStyle="#111827";
+      ctx.font = "37px system-ui";
+
+      if(i < displayTanques.length){
+        const t = displayTanques[i];
+        const p = pct(t.v,t.c);
+        ctx.textAlign="left"; ctx.fillText(t.n, L1, yy+31);
+        ctx.textAlign="right";
+        ctx.fillText(t.v.toFixed(1), L2, yy+31);
+        ctx.fillText(String(Math.round(p)), L3, yy+31);
+      } else if(i === displayTanques.length){
+        ctx.textAlign="left";
+        ctx.font="bold 38px system-ui";
+        ctx.fillText("ÓSMOSIS (Caudal m³/h)", L1, yy+31);
+        ctx.font="34px system-ui";
+      } else if(i === displayTanques.length+1){
+        ctx.textAlign="left";
+        ctx.fillText("R/O 901", L1, yy+31);
+        ctx.textAlign="right";
+        ctx.fillText(ro901.toFixed(1) + " m³/h", L2, yy+31);
+      } else if(i === displayTanques.length+2){
+        ctx.textAlign="left";
+        ctx.fillText("R/O 902", L1, yy+31);
+        ctx.textAlign="right";
+        ctx.fillText(ro902.toFixed(1) + " m³/h", L2, yy+31);
+      } else if(i === displayTanques.length+3){
+        ctx.textAlign="left";
+        ctx.fillText("RBA", L1, yy+31);
+        ctx.textAlign="right";
+        if(rbaTank){
+          ctx.fillText(Number(rbaTank.v||0).toFixed(1), L2, yy+31);
+          ctx.fillText(String(Math.round(pct(rbaTank.v, rbaTank.c))), L3, yy+31);
+        } else {
+          ctx.fillText("0.0", L2, yy+31);
+          ctx.fillText("0", L3, yy+31);
+        }
+      } else if(i === displayTanques.length+4){
+        ctx.textAlign="left";
+        ctx.fillText("SENITEC", L1, yy+31);
+        ctx.textAlign="right";
+        ctx.fillText(sen, L2, yy+31);
+      }
+
+      ctx.textAlign="left";
+      if(i<separadoras.length){
+        const s=separadoras[i];
+        ctx.fillText(s.n, R1, yy+31);
+        ctx.textAlign="right";
+        ctx.fillText(s.v.toFixed(1), R2, yy+31);
+      } else if(i===separadoras.length){
+        ctx.fillText("Producción total", R1, yy+31);
+        ctx.textAlign="right";
+        ctx.fillText(totalProd.toFixed(1), R2, yy+31);
+      } else if(i===separadoras.length+1){
+        ctx.fillText("Frecuencia (Hz)", R1, yy+31);
+        ctx.textAlign="right";
+        ctx.fillText((Number.isFinite(freqHz)?freqHz:0).toFixed(1), R2, yy+31);
+      }
+
+      yy += rowH + 10;
+    }
+
+    ctx.textAlign="left";
+    return yy;
+  }
+
+  function drawSeparadorasBars(separadoras, x, y, w, h){
+    const positivos = separadoras.map(s=>Number(s.v)||0).filter(v=>v>0);
+    const maxV = Math.max(1, ...(positivos.length ? positivos : [1]));
+    const threshold = 5; // m³/h (baja producción)
+    const xThresh = x + (threshold / maxV) * w;
+
+    const gap = 10;
+    const barH = Math.min(34, Math.floor(h / separadoras.length) - gap);
+
+    const low = [];
+
+    ctx.save();
+    ctx.fillStyle="rgba(255,255,255,0.85)";
+    ctx.font="bold 32px system-ui";
+    ctx.textAlign="left";
+    ctx.fillText("Gráfico producción separadoras (m³/h)", x, y-12);
+    ctx.restore();
+
+    let yy = y;
+    separadoras.forEach(s=>{
+      const val = Number(s.v)||0;
+      const bw = val > 0 ? (val / maxV) * w : 0;
+
+      // pista
+      ctx.fillStyle="rgba(255,255,255,0.18)";
+      roundRect(x, yy, w, barH, 10); ctx.fill();
+
+      // línea roja de límite (5 m³/h)
+      ctx.save();
+      ctx.strokeStyle = "rgba(220,38,38,0.95)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(xThresh, yy+2);
+      ctx.lineTo(xThresh, yy+barH-2);
+      ctx.stroke();
+      ctx.restore();
+
+      const isOut = val <= 0;
+      const isLow = val > 0 && val < threshold;
+      if(isLow) low.push(s.n);
+
+      ctx.fillStyle = isOut ? "rgba(107,114,128,0.40)" : (isLow ? "rgba(220,38,38,0.55)" : "rgba(255,255,255,0.42)");
+      if(isOut){
+        roundRect(x, yy, w*0.28, barH, 10); ctx.fill();
+      }else{
+        roundRect(x, yy, bw, barH, 10); ctx.fill();
+      }
+
+      // texto
+      ctx.fillStyle="rgba(255,255,255,0.95)";
+      ctx.font="28px system-ui";
+      ctx.textAlign="left";
+      ctx.fillText(s.n, x+10, yy+barH-9);
+      ctx.textAlign="right";
+      ctx.fillText(isOut ? "Fuera de servicio" : s.v.toFixed(1), x+w-10, yy+barH-9);
+      ctx.textAlign="left";
+
+      yy += barH + gap;
+    });
+
+    return low;
+  }
+
+
+  function renderReport(data){
+    // Altura dinámica según advertencias (sin mover layout)
+    // 1) separadoras: baja producción < 5 m³/h
+    // 2) ósmosis: bajo caudal < 2 m³/h
+    const BASE_H = 2550;
+    const hasLowSep = Array.isArray(data.separadoras) && data.separadoras.some(s => { const v = Number(s.v||0); return v > 0 && v < 5; });
+    const ro901v = Number(document.getElementById("ro901")?.value || data.ro901 || 0);
+    const ro902v = Number(document.getElementById("ro902")?.value || data.ro902 || 0);
+    const hasLowRO  = ((ro901v > 0 && ro901v < 2) || (ro902v > 0 && ro902v < 2));
+    const senState = (document.getElementById("senitec")?.value || data.senitec || "OFF");
+    const aceitosa = Array.isArray(data.tanques) ? data.tanques.find(t=>t.n==="ACEITOSA") : null;
+    const qad = Array.isArray(data.tanques) ? data.tanques.find(t=>t.n==="QAD") : null;
+    const aceitosaPct = aceitosa ? (Number(aceitosa.v||0) / Math.max(1, Number(aceitosa.c||1)) * 100) : 0;
+    const hasAceitosaAlert = (senState==="OFF") && (aceitosaPct > 20);
+    const hasQadAlert = qad ? (Number(qad.v||0) > 38) : false;
+    const rba = Array.isArray(data.tanques) ? data.tanques.find(t=>t.n==="RBA") : null;
+    const hasRbaLow = rba ? (Number(rba.v||0) < 30) : false;
+    const hasReactorLow = Number(data.reactorWesaIn||0) < REACTOR_WESA_LOW_IN;
+    const hasReservLow = (Number(data.reservorio||0) <= 90);
+    const warnCount = (hasLowSep?1:0) + (hasLowRO?1:0) + (hasAceitosaAlert?1:0) + (hasQadAlert?1:0) + (hasRbaLow?1:0) + (hasReactorLow?1:0) + (hasReservLow?1:0);
+    cv.height = BASE_H + (warnCount * 110);
+    // Al cambiar height, el canvas resetea el contexto: re-tomar ctx
+    ctx = cv.getContext("2d");
+
+    drawHeader(data.fecha, data.obs, data.generando, data.disponible, data.reservorio, data.pozoMarillal, data.pozoBanco);
+    const tablesBottom = drawTwoTables(data.tanques, data.separadoras, data.freqHz);
+
+    const graphsTop = tablesBottom + 120;
+
+    
+    // === NUEVO LAYOUT TANQUES 3 ARRIBA / 3 ABAJO ===
+    const leftAreaX = 120;
+    const leftAreaW = cv.width/2 - 200;
+
+    const cylW = Math.floor(leftAreaW / 3) - 30;
+    const cylH = 420;  // un poco más altos
+    const gapX = 40;
+    const gapY = 120;
+
+    const ordered = [
+      data.tanques.find(t=>t.n==="BUFFER"),
+      data.tanques.find(t=>t.n==="ACEITOSA"),
+      data.tanques.find(t=>t.n==="SOLIDOS"),
+      data.tanques.find(t=>t.n==="CONCENTRADO"),
+      data.tanques.find(t=>t.n==="QAD"),
+      data.tanques.find(t=>t.n==="TEXACO WESA"),
+    ];
+
+    ordered.forEach((t,i)=>{
+      if(!t) return;
+      const row = i < 3 ? 0 : 1;
+      const col = i % 3;
+
+      const x = leftAreaX + col*(cylW + gapX);
+      const y = graphsTop + row*(cylH + gapY);
+
+      drawCylinder3D({
+        x:x,
+        y:y,
+        w:cylW,
+        h:cylH,
+        fillPct:pct(t.v,t.c),
+        name:t.n,
+        fillColor:t.col
+      });
+    });
+
+    const rightAreaX = cv.width/2 + 70;
+    const rightAreaW = cv.width/2 - 160;
+    const lowSep = drawSeparadorasBars(data.separadoras, rightAreaX, graphsTop + 20, rightAreaW, 560);
+
+// Mini gráfico Ósmosis (debajo del gráfico de separadoras)
+    const ro901 = Number(document.getElementById("ro901")?.value || data.ro901 || 0);
+    const ro902 = Number(document.getElementById("ro902")?.value || data.ro902 || 0);
+    const lowRO = drawROCompare(ro901, ro902, rightAreaX, graphsTop + 600, rightAreaW);
+    const rbaTank = data.tanques.find(t=>t.n==="RBA");
+    const auxW = (rightAreaW - 24) / 2;
+    drawRBATank(rbaTank, rightAreaX, graphsTop + 760, auxW);
+    drawReactorWesaTank(data.reactorWesaIn||0, rightAreaX + auxW + 24, graphsTop + 748, auxW);
+
+    // Mensajes de alerta: debajo del gráfico de tanques (dinámico)
+    const hasLowSepMsg = Array.isArray(lowSep) && lowSep.length;
+    const hasLowROMsg  = Array.isArray(lowRO)  && lowRO.length;
+
+    // Ubicación: justo debajo de los tanques (2 filas), sin depender del final del canvas
+    // graphsTop = inicio del bloque de gráficos; cylH/gapY definidos en layout de tanques
+    let msgY = (typeof cylH !== "undefined" && typeof gapY !== "undefined")
+      ? (graphsTop + (cylH*2) + gapY + 80)
+      : (graphsTop + 1040);
+
+    const msgH = 70;
+    const msgGap = 12;
+
+    // Si por alguna razón queda muy abajo, aseguramos margen visual
+    msgY = Math.min(msgY, cv.height - 2*(msgH+msgGap) - 40);
+
+    const drawMsg = (text)=>{
+      ctx.save();
+      ctx.font = "bold 34px system-ui";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(220,38,38,0.22)";
+      roundRect(90, msgY, cv.width - 180, msgH, 16);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.96)";
+      ctx.fillText(text, 120, msgY + 46);
+      ctx.restore();
+      msgY += msgH + msgGap;
+    };
+
+    if(hasLowSepMsg){
+      drawMsg(lowSep.join(", ") + " baja producción");
+    }
+    if(hasLowROMsg){
+      drawMsg(lowRO.join(", ") + " bajo caudal");
+    }
+    // Alertas adicionales
+    const senStateMsg = (document.getElementById("senitec")?.value || data.senitec || "OFF");
+    const aceitosaT = Array.isArray(data.tanques) ? data.tanques.find(t=>t.n==="ACEITOSA") : null;
+    const qadT = Array.isArray(data.tanques) ? data.tanques.find(t=>t.n==="QAD") : null;
+    const aceitosaPctMsg = aceitosaT ? (Number(aceitosaT.v||0) / Math.max(1, Number(aceitosaT.c||1)) * 100) : 0;
+    if(senStateMsg==="OFF" && aceitosaPctMsg > 20){
+      drawMsg("ACEITOSA: Poner en marcha el SENITEC");
+    }
+    if(qadT && Number(qadT.v||0) > 38){
+      drawMsg("QAD: Solicitar cisterna para carga de lodos");
+    }
+    const rbaTmsg = Array.isArray(data.tanques) ? data.tanques.find(t=>t.n==="RBA") : null;
+    if(rbaTmsg && Number(rbaTmsg.v||0) < 30){
+      drawMsg("RBA: Bajo nivel");
+    }
+    if(Number(data.reactorWesaIn||0) < REACTOR_WESA_LOW_IN){
+      drawMsg("REACTOR WESA: Solicitar a laboratorio transferir al QAD");
+    }
+    
+    const resPctMsg = Number(data.reservorio||0);
+    const marillal = (document.getElementById("pozo_marillal")?.value || data.pozo_marillal || "OFF");
+    const banco = (document.getElementById("pozo_banco")?.value || data.pozo_banco || "OFF");
+
+    if(marillal==="ON" || banco==="ON"){
+      drawMsg("Reservorio: Estar atentos con el nivel del reservorio");
+    }else if(resPctMsg <= 90){
+      drawMsg("Reservorio: Bajo nivel - arrancar bomba de transferencia");
+    }
+
+
+
+    // Observaciones al final del reporte
+    if(data.obs){
+      ctx.save();
+      const obsY = msgY + 20;
+      ctx.font = "bold 30px system-ui";
+      ctx.textAlign = "left";
+      ctx.fillStyle = "rgba(255,255,255,0.95)";
+      ctx.fillText("Observación: " + data.obs, 120, obsY + 40);
+      ctx.restore();
+    }
+/* blob generado por canvasToBlobHiRes */
+  }
+
+  function loadRegistros(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveRegistros(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+
+  function upsertRegistro(payload){
+    const registros = loadRegistros();
+    const idx = registros.findIndex(r => r.fecha === payload.fecha);
+    if(idx >= 0) registros[idx] = payload;
+    else registros.push(payload);
+    registros.sort((a,b)=> (a.fecha||"").localeCompare(b.fecha||""));
+    saveRegistros(registros);
+    renderHistorial();
+    renderEmbeddedTrendCharts();
+  }
+
+  
+  const EMBED_TANK_METRICS = [
+    {key:"CONCENTRADO", label:"Concentrado (m³)", unit:"m³"},
+    {key:"BUFFER", label:"Buffer (m³)", unit:"m³"},
+    {key:"SOLIDOS", label:"Sólidos (m³)", unit:"m³"},
+    {key:"ACEITOSA", label:"Aceitosa (m³)", unit:"m³"},
+    {key:"QAD", label:"QAD (m³)", unit:"m³"},
+    {key:"TEXACO WESA", label:"Texaco Wesa (m³)", unit:"m³"},
+    {key:"RBA", label:"RBA (m³)", unit:"m³"},
+    {key:"REACTOR_WESA_IN", label:"Reactor WESA (pulg)", unit:"pulg"},
+    {key:"REACTOR_WESA_M3", label:"Reactor WESA (m³)", unit:"m³"}
+  ];
+
+  function embedTankMetricValue(reg, key){
+    if(key === "REACTOR_WESA_IN") return Number(reg.reactorWesaIn || 0);
+    if(key === "REACTOR_WESA_M3"){
+      if(Number(reg.reactorWesaGal||0) > 0) return Number(reg.reactorWesaGal||0) * 0.00378541;
+      const t = (reg.tanques||[]).find(x=>x.n==="REACTOR WESA");
+      return Number(t?.v || 0);
+    }
+    const t = (reg.tanques||[]).find(x=>x.n===key);
+    return Number(t?.v || 0);
+  }
+
+  function fillEmbeddedTrendOptions(){
+    const s1 = document.getElementById("embedTrend1");
+    const s2 = document.getElementById("embedTrend2");
+    if(!s1 || !s2) return;
+    if(s1.options.length && s2.options.length) return;
+
+    EMBED_TANK_METRICS.forEach((m,i)=>{
+      const o1 = document.createElement("option");
+      o1.value = m.key; o1.textContent = m.label;
+      if(i===4) o1.selected = true; // QAD
+      s1.appendChild(o1);
+
+      const o2 = document.createElement("option");
+      o2.value = m.key; o2.textContent = m.label;
+      if(i===3) o2.selected = true; // Aceitosa
+      s2.appendChild(o2);
+    });
+
+    s1.addEventListener("change", renderEmbeddedTrendCharts);
+    s2.addEventListener("change", renderEmbeddedTrendCharts);
+  }
+
+  function drawEmbeddedLineChart(canvasId, title, unit, values, labels){
+    const cv = document.getElementById(canvasId);
+    if(!cv) return;
+    const ctx3 = cv.getContext("2d");
+    ctx3.clearRect(0,0,cv.width,cv.height);
+
+    const bg = ctx3.createLinearGradient(0,0,0,cv.height);
+    bg.addColorStop(0, "#0b1220");
+    bg.addColorStop(1, "#111827");
+    ctx3.fillStyle = bg;
+    ctx3.fillRect(0,0,cv.width,cv.height);
+
+    ctx3.fillStyle = "rgba(255,255,255,0.95)";
+    ctx3.font = "bold 28px system-ui";
+    ctx3.fillText(title, 28, 38);
+
+    if(!values.length){
+      ctx3.font = "22px system-ui";
+      ctx3.fillStyle = "rgba(255,255,255,0.72)";
+      ctx3.fillText("No hay registros guardados.", 28, 88);
+      return;
+    }
+
+    let minV = Math.min(...values);
+    let maxV = Math.max(...values);
+    if(minV === maxV){ maxV = minV + 1; minV = Math.max(0, minV - 1); }
+
+    const padL = 90, padR = 30, padT = 64, padB = 70;
+    const W = cv.width - padL - padR;
+    const H = cv.height - padT - padB;
+
+    ctx3.strokeStyle = "rgba(255,255,255,0.10)";
+    ctx3.lineWidth = 1;
+    for(let i=0;i<=4;i++){
+      const y = padT + (H/4)*i;
+      ctx3.beginPath(); ctx3.moveTo(padL,y); ctx3.lineTo(padL+W,y); ctx3.stroke();
+      const val = maxV - ((maxV-minV)/4)*i;
+      ctx3.fillStyle = "rgba(255,255,255,0.70)";
+      ctx3.font = "18px system-ui";
+      ctx3.textAlign = "left";
+      ctx3.fillText(val.toFixed(1), 14, y+5);
+    }
+
+    ctx3.strokeStyle = "rgba(255,255,255,0.24)";
+    ctx3.lineWidth = 2;
+    ctx3.beginPath();
+    ctx3.moveTo(padL,padT);
+    ctx3.lineTo(padL,padT+H);
+    ctx3.lineTo(padL+W,padT+H);
+    ctx3.stroke();
+
+    const grad = ctx3.createLinearGradient(padL,0,padL+W,0);
+    grad.addColorStop(0, "#38bdf8");
+    grad.addColorStop(1, "#22c55e");
+    ctx3.strokeStyle = grad;
+    ctx3.lineWidth = 4;
+    ctx3.beginPath();
+    values.forEach((v,i)=>{
+      const x = padL + (values.length===1 ? W/2 : (W*i/(values.length-1)));
+      const y = padT + H - ((v-minV)/(maxV-minV))*H;
+      if(i===0) ctx3.moveTo(x,y); else ctx3.lineTo(x,y);
+    });
+    ctx3.stroke();
+
+    values.forEach((v,i)=>{
+      const x = padL + (values.length===1 ? W/2 : (W*i/(values.length-1)));
+      const y = padT + H - ((v-minV)/(maxV-minV))*H;
+      ctx3.beginPath(); ctx3.fillStyle = "#fff"; ctx3.arc(x,y,4,0,Math.PI*2); ctx3.fill();
+      ctx3.fillStyle = "rgba(255,255,255,0.92)";
+      ctx3.font = "bold 16px system-ui";
+      ctx3.textAlign = "center";
+      ctx3.fillText(v.toFixed(1), x, y-12);
+    });
+
+    ctx3.textAlign = "center";
+    ctx3.fillStyle = "rgba(255,255,255,0.76)";
+    ctx3.font = "16px system-ui";
+    labels.forEach((lab,i)=>{
+      const x = padL + (labels.length===1 ? W/2 : (W*i/(labels.length-1)));
+      ctx3.fillText(lab, x, padT + H + 26);
+    });
+
+    ctx3.textAlign = "right";
+    ctx3.font = "bold 16px system-ui";
+    ctx3.fillStyle = "rgba(255,255,255,0.70)";
+    ctx3.fillText("Unidad: " + unit, cv.width - 18, 38);
+  }
+
+  function renderEmbeddedTrendCharts(){
+    fillEmbeddedTrendOptions();
+    const regs = loadRegistros().slice().sort((a,b)=>(a.fecha||"").localeCompare(b.fecha||""));
+    const labels = regs.map(r=>r.fecha || "");
+
+    const s1 = document.getElementById("embedTrend1");
+    const s2 = document.getElementById("embedTrend2");
+    const m1 = EMBED_TANK_METRICS.find(m=>m.key === (s1?.value || "QAD")) || EMBED_TANK_METRICS[4];
+    const m2 = EMBED_TANK_METRICS.find(m=>m.key === (s2?.value || "ACEITOSA")) || EMBED_TANK_METRICS[3];
+
+    drawEmbeddedLineChart("embedTrendCanvas1", "Tendencia 1: " + m1.label, m1.unit, regs.map(r=>embedTankMetricValue(r,m1.key)), labels);
+    drawEmbeddedLineChart("embedTrendCanvas2", "Tendencia 2: " + m2.label, m2.unit, regs.map(r=>embedTankMetricValue(r,m2.key)), labels);
+  }
+
+function renderHistorial(){
+    const tbody = document.getElementById("histBody");
+    const registros = loadRegistros().slice().sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
+    tbody.innerHTML = "";
+
+    if(registros.length === 0){
+      const tr = document.createElement("tr");
+      tr.innerHTML = '<td colspan="5" class="muted">No hay registros aún.</td>';
+      tbody.appendChild(tr);
+      return;
+    }
+
+    registros.forEach(r=>{
+      const tr = document.createElement("tr");
+      const total = (Number(r.totalProd)||0).toFixed(1) + " m³/h";
+      const hz = (Number(r.freqHz)||0).toFixed(1) + " Hz";
+      tr.innerHTML =
+        '<td><span class="rowLink" data-cargar="' + r.fecha + '">' + r.fecha + '</span></td>' +
+        '<td>' + (r.obs || '-') + '</td>' +
+        '<td>' + total + '</td>' +
+        '<td>' + hz + '</td>' +
+        '<td><span class="rowLink" data-cargar="' + r.fecha + '">Cargar</span></td>';
+      tbody.appendChild(tr);
+    });
+
+    tbody.querySelectorAll("[data-cargar]").forEach(el=>{
+      el.addEventListener("click", ()=>{
+        const f = el.getAttribute("data-cargar");
+        cargarRegistro(f);
+      });
+    });
+  }
+
+  function cargarRegistro(fecha){
+    const registros = loadRegistros();
+    const r = registros.find(x => x.fecha === fecha);
+    if(!r) return;
+
+    document.getElementById("fecha").value = r.fecha || "";
+    document.getElementById("obs").value = r.obs || "";
+
+    const mapT = Object.fromEntries((r.tanques||[]).map(t=>[t.n, t.v]));
+    document.getElementById("conc").value = (mapT["CONCENTRADO"] ?? "");
+    document.getElementById("buff").value = (mapT["BUFFER"] ?? "");
+    document.getElementById("soli").value = (mapT["SOLIDOS"] ?? "");
+    document.getElementById("acei").value = (mapT["ACEITOSA"] ?? "");
+    document.getElementById("qad").value  = (mapT["QAD"] ?? "");
+    document.getElementById("tex").value  = (mapT["TEXACO WESA"] ?? "");
+
+    const mapS = Object.fromEntries((r.separadoras||[]).map(s=>[s.n, s.v]));
+    document.getElementById("s901").value = (mapS["BJJ-901"] ?? "");
+    document.getElementById("s902").value = (mapS["BJJ-902"] ?? "");
+    document.getElementById("s903").value = (mapS["BJJ-903"] ?? "");
+    document.getElementById("s905").value = (mapS["BJJ-905"] ?? "");
+    document.getElementById("s906").value = (mapS["BJJ-906"] ?? "");
+    document.getElementById("s907").value = (mapS["BJJ-907"] ?? "");
+    document.getElementById("s909").value = (mapS["BJJ-909"] ?? "");
+    document.getElementById("s910").value = (mapS["BJJ-910"] ?? "");
+    document.getElementById("s911").value = (mapS["BJJ-911"] ?? "");
+    document.getElementById("freq").value = (r.freqHz ?? "");
+    if(document.getElementById("ro901")) document.getElementById("ro901").value = (r.ro901 ?? "");
+    if(document.getElementById("ro902")) document.getElementById("ro902").value = (r.ro902 ?? "");
+    if(document.getElementById("rba")) document.getElementById("rba").value = (mapT["RBA"] ?? "");
+    if(document.getElementById("reactor_wesa_in")) document.getElementById("reactor_wesa_in").value = (r.reactorWesaIn ?? reactorWesaInchesFromGallons(mapT["REACTOR WESA"] ?? 0));
+    if(document.getElementById("senitec")) document.getElementById("senitec").value = (r.senitec ?? "OFF");
+    if(document.getElementById("generando")) document.getElementById("generando").value = (r.generando ?? "");
+    if(document.getElementById("disponible")) document.getElementById("disponible").value = (r.disponible ?? "");
+    if(document.getElementById("reservorio")) document.getElementById("reservorio").value = (r.reservorio ?? "");
+    if(document.getElementById("pozo_marillal")) document.getElementById("pozo_marillal").value = (r.pozoMarillal ?? "OFF");
+    if(document.getElementById("pozo_banco")) document.getElementById("pozo_banco").value = (r.pozoBanco ?? "OFF");
+
+    const data = getDataFromInputs();
+    renderReport(data);
+    setStatus("Cargado: " + fecha, true);
+  }
+
+  function setStatus(msg, ok){
+    const el = document.getElementById("status");
+    el.textContent = msg;
+    el.style.color = ok ? "#065f46" : "#6b7280";
+    setTimeout(()=>{ if(el.textContent===msg) el.textContent=""; }, 4000);
+  }
+
+  
+  function actualizarPreviewYBlob(data){
+    // Genera blob (alta calidad) y actualiza vista previa
+    return canvasToBlobHiRes(2).then((blob)=>{
+      lastPngBlob = blob;
+      const img = document.getElementById("previewImg");
+      if(img){
+        const url = URL.createObjectURL(blob);
+        img.src = url;
+        setTimeout(()=>URL.revokeObjectURL(url), 30000);
+      }
+      return blob;
+    });
+  }
+
+
+async function generarYGuardar(){
+    try{
+    const data = getDataFromInputs();
+    if(!data.fecha){
+      document.getElementById("errorMsg").textContent = "Error: Selecciona una fecha.";
+      return;
+    }
+
+    const err = validarTanques(data.tanques);
+    if(err){ document.getElementById("errorMsg").textContent = err; return; }
+    const errSep = validarSeparadoras(data.separadoras);
+    if(errSep){ document.getElementById("errorMsg").textContent = errSep; return; }
+    const ro901v = Number(document.getElementById("ro901")?.value||0);
+    const ro902v = Number(document.getElementById("ro902")?.value||0);
+    const errRO = validarRO(ro901v, ro902v);
+    if(errRO){ document.getElementById("errorMsg").textContent = errRO; return; }
+    document.getElementById("errorMsg").textContent = "";
+
+    renderReport(data);
+
+    const registros = loadRegistros();
+    const exists = registros.some(r => r.fecha === data.fecha);
+    if(exists){
+      const ok = confirm("Ya existe un registro para este día. ¿Deseas reemplazarlo?");
+      if(!ok){ setStatus("No se reemplazó el registro.", false); return; }
+    }
+
+    const payload = {
+      fecha: data.fecha,
+      obs: data.obs,
+      tanques: data.tanques.map(t=>({n:t.n, v:t.v, c:t.c})),
+      separadoras: data.separadoras.map(s=>({n:s.n, v:s.v})),
+      freqHz: data.freqHz,
+      totalProd: data.totalProd,
+      ro901: Number(document.getElementById("ro901")?.value||0),
+      ro902: Number(document.getElementById("ro902")?.value||0),
+      senitec: (document.getElementById("senitec")?.value || "OFF"),
+generando: Number(document.getElementById("generando")?.value || 0),
+      disponible: Number(document.getElementById("disponible")?.value || 0),
+      reservorio: Number(document.getElementById("reservorio")?.value||0),
+      pozoMarillal: (document.getElementById("pozo_marillal")?.value||"OFF"),
+      pozoBanco: (document.getElementById("pozo_banco")?.value||"OFF"),
+      reactorWesaIn: Number(document.getElementById("reactor_wesa_in")?.value||0),
+      reactorWesaGal: reactorWesaGallons(document.getElementById("reactor_wesa_in")?.value||0),
+      savedAt: new Date().toISOString()
+    };
+
+    upsertRegistro(payload);
+    setStatus("Guardado: " + data.fecha, true);
+    await actualizarPreviewYBlob(data);
+    }catch(e){
+      console.error(e);
+      alert("Error al generar imagen: " + (e?.message||e));
+    }
+  }
+
+  function descargarPNG(){
+    if(!lastPngBlob){ alert("Primero genera el reporte."); return; }
+    const url = URL.createObjectURL(lastPngBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "reporte_" + (document.getElementById("fecha").value || "sin_fecha") + ".png";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  }
+
+  
+  function limpiarFormulario(){
+    // Limpia TODOS los campos del formulario
+    document.querySelectorAll("input, select, textarea").forEach(el=>{
+      if(el.type === "file"){ el.value = ""; return; }
+      if(el.type === "checkbox" || el.type === "radio"){ el.checked = false; return; }
+      if(el.tagName === "SELECT"){ el.selectedIndex = 0; return; }
+      el.value = "";
+    });
+
+    // Limpia mensajes/preview
+    const err = document.getElementById("errorMsg"); if(err) err.textContent = "";
+    const st  = document.getElementById("status");   if(st) st.textContent = "";
+    const prev = document.getElementById("previewImg"); if(prev) prev.removeAttribute("src");
+    lastPngBlob = null;
+
+    // Redibuja canvas con encabezado vacío
+    try{
+      drawHeader("", "", 0, 0, 0, "OFF", "OFF");
+      ctx.fillStyle = "rgba(255,255,255,0.88)";
+      ctx.font = "bold 26px system-ui";
+      ctx.fillText("Formulario limpio. Ingrese lecturas y presione “Generar Imagen + Guardar Día”.", 90, 370);
+    }catch(e){
+      // si aún no está listo el canvas, no bloqueamos
+      console.warn(e);
+    }
+
+    setStatus("Formulario limpio.", true);
+  }
+
+
+function exportarCSV(){
+    const regs = loadRegistros().slice().sort((a,b)=>(a.fecha||"").localeCompare(b.fecha||""));
+    if(regs.length===0){ alert("No hay registros para exportar."); return; }
+
+    const headers = ["fecha","obs",
+      "conc_m3","buff_m3","soli_m3","acei_m3","qad_m3","tex_m3","rba_m3","reactor_wesa_pulg","reactor_wesa_m3",
+      "bjj901_m3h","bjj902_m3h","bjj903_m3h","bjj905_m3h","bjj906_m3h","bjj907_m3h","bjj909_m3h","bjj910_m3h","bjj911_m3h",
+      "produccion_total_m3h","frecuencia_hz",
+      "ro901_m3h","ro902_m3h","senitec",
+      "generando_mw","disponible_mw","reservorio_pct","pozo_marillal","pozo_banco",
+      "savedAt"
+    ];
+
+    function valTank(r,name){
+      const t=(r.tanques||[]).find(x=>x.n===name);
+      return t?Number(t.v||0):0;
+    }
+    function valSep(r,name){
+      const s=(r.separadoras||[]).find(x=>x.n===name);
+      return s?Number(s.v||0):0;
+    }
+
+    const rows = regs.map(r=>([
+      r.fecha || "",
+      (r.obs||"").replaceAll("\\n"," ").replaceAll("\\r"," "),
+      valTank(r,"CONCENTRADO"),
+      valTank(r,"BUFFER"),
+      valTank(r,"SOLIDOS"),
+      valTank(r,"ACEITOSA"),
+      valTank(r,"QAD"),
+      valTank(r,"TEXACO WESA"),
+      valTank(r,"RBA"),
+      Number(r.reactorWesaIn||reactorWesaInchesFromGallons(valTank(r,"REACTOR WESA"))),
+      Number((valTank(r,"REACTOR WESA")||r.reactorWesaGal||0) * GAL_TO_M3),
+      valSep(r,"BJJ-901"),
+      valSep(r,"BJJ-902"),
+      valSep(r,"BJJ-903"),
+      valSep(r,"BJJ-905"),
+      valSep(r,"BJJ-906"),
+      valSep(r,"BJJ-907"),
+      valSep(r,"BJJ-909"),
+      valSep(r,"BJJ-910"),
+      valSep(r,"BJJ-911"),
+      Number(r.totalProd||0),
+      Number(r.freqHz||0),
+      Number(r.ro901||0),
+      Number(r.ro902||0),
+      (r.senitec || "OFF"),
+      Number(r.generando||0),
+      Number(r.disponible||0),
+      Number(r.reservorio||0),
+      (r.pozoMarillal||"OFF"),
+      (r.pozoBanco||"OFF"),
+      r.savedAt || ""
+    ]));
+
+    const esc = (v)=>{
+      const s = String(v ?? "");
+      if(/[",\\n\\r]/.test(s)) return '"' + s.replaceAll('"','""') + '"';
+      return s;
+    };
+
+    const csv = [headers.join(","), ...rows.map(row=>row.map(esc).join(","))].join("\n");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "historial_reportes.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2500);
+    setStatus("CSV historial exportado.", true);
+  }
+
+  function exportarCSVDia(){
+    const data = getDataFromInputs();
+    if(!data.fecha){
+      alert("Selecciona una fecha antes de exportar.");
+      return;
+    }
+    const err = validarTanques(data.tanques);
+    if(err){ document.getElementById("errorMsg").textContent = err; return; }
+    const errSep = validarSeparadoras(data.separadoras);
+    if(errSep){ document.getElementById("errorMsg").textContent = errSep; return; }
+    const errRO = validarRO(Number(data.ro901||0), Number(data.ro902||0));
+    if(errRO){ document.getElementById("errorMsg").textContent = errRO; return; }
+    document.getElementById("errorMsg").textContent = "";
+
+    const headers = ["fecha","obs",
+      "conc_m3","buff_m3","soli_m3","acei_m3","qad_m3","tex_m3","rba_m3","reactor_wesa_pulg","reactor_wesa_m3",
+      "bjj901_m3h","bjj902_m3h","bjj903_m3h","bjj905_m3h","bjj906_m3h","bjj907_m3h","bjj909_m3h","bjj910_m3h","bjj911_m3h",
+      "produccion_total_m3h","frecuencia_hz",
+      "ro901_m3h","ro902_m3h","senitec",
+      "generando_mw","disponible_mw","reservorio_pct","pozo_marillal","pozo_banco",
+      "savedAt"
+    ];
+
+    const mapT = Object.fromEntries((data.tanques||[]).map(t=>[t.n, t.v]));
+    const mapS = Object.fromEntries((data.separadoras||[]).map(s=>[s.n, s.v]));
+
+    const row = [
+      data.fecha,
+      (data.obs||"").replaceAll("\\n"," ").replaceAll("\\r"," "),
+      Number(mapT["CONCENTRADO"]||0),
+      Number(mapT["BUFFER"]||0),
+      Number(mapT["SOLIDOS"]||0),
+      Number(mapT["ACEITOSA"]||0),
+      Number(mapT["QAD"]||0),
+      Number(mapT["TEXACO WESA"]||0),
+      Number(mapT["RBA"]||0),
+      Number(data.reactorWesaIn||0),
+      Number((data.reactorWesaGal||0) * GAL_TO_M3),
+      Number(mapS["BJJ-901"]||0),
+      Number(mapS["BJJ-902"]||0),
+      Number(mapS["BJJ-903"]||0),
+      Number(mapS["BJJ-905"]||0),
+      Number(mapS["BJJ-906"]||0),
+      Number(mapS["BJJ-907"]||0),
+      Number(mapS["BJJ-909"]||0),
+      Number(mapS["BJJ-910"]||0),
+      Number(mapS["BJJ-911"]||0),
+      Number(data.totalProd||0),
+      Number(data.freqHz||0),
+      Number(data.ro901||0),
+      Number(data.ro902||0),
+      (data.senitec || "OFF"),
+      Number(data.generando||0),
+      Number(data.disponible||0),
+      Number(data.reservorio||0),
+      (data.pozoMarillal||"OFF"),
+      (data.pozoBanco||"OFF"),
+      new Date().toISOString()
+    ];
+
+    const esc = (v)=>{
+      const s = String(v ?? "");
+      if(/[",\\n\\r]/.test(s)) return '"' + s.replaceAll('"','""') + '"';
+      return s;
+    };
+
+    const csv = headers.join(",") + "\n" + row.map(esc).join(",");
+    const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `reporte_diario_${data.fecha}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 2500);
+    setStatus("CSV del día exportado.", true);
+  }
+
+  function triggerImport(){
+    const inp = document.getElementById("csvFile");
+    if(!inp) return;
+    inp.value = "";
+    inp.click();
+  }
+
+  function parseCSV(text){
+    const rows = [];
+    let row = [];
+    let cur = "";
+    let inQuotes = false;
+
+    for(let i=0;i<text.length;i++){
+      const ch = text[i];
+      const next = text[i+1];
+
+      if(inQuotes){
+        if(ch === '"' && next === '"'){
+          cur += '"';
+          i++;
+        } else if(ch === '"'){
+          inQuotes = false;
+        } else {
+          cur += ch;
+        }
+      } else {
+        if(ch === '"'){
+          inQuotes = true;
+        } else if(ch === ","){
+          row.push(cur);
+          cur = "";
+        } else if(ch === "\n"){
+          row.push(cur);
+          rows.push(row);
+          row = [];
+          cur = "";
+        } else if(ch === "\r"){
+        } else {
+          cur += ch;
+        }
+      }
+    }
+    row.push(cur);
+    rows.push(row);
+    return rows.filter(r => !(r.length===1 && r[0].trim()===""));
+  }
+
+  function normalizeHeader(h){
+    return String(h||"").trim().toLowerCase();
+  }
+
+  function importCSVText(csvText){
+    const rows = parseCSV(csvText);
+    if(rows.length < 2){
+      alert("CSV inválido: no trae datos.");
+      return;
+    }
+    const headers = rows[0].map(normalizeHeader);
+    const idx = (name)=> headers.indexOf(name);
+
+    if(idx("fecha") === -1){
+      alert("CSV inválido: falta columna 'fecha'.");
+      return;
+    }
+
+    const imported = [];
+    for(let r=1;r<rows.length;r++){
+      const cells = rows[r];
+      const get = (col)=>{
+        const j = idx(col);
+        return j>=0 ? (cells[j] ?? "") : "";
+      };
+
+      const fecha = String(get("fecha")).trim();
+      if(!fecha) continue;
+
+      const obs = String(get("obs") || "").trim();
+
+      const tanques = [
+        {n:"CONCENTRADO", v:Number(get("conc_m3")||0), c:CAP.CONC},
+        {n:"BUFFER",      v:Number(get("buff_m3")||0), c:CAP.BUFF},
+        {n:"SOLIDOS",     v:Number(get("soli_m3")||0), c:CAP.SOLI},
+        {n:"ACEITOSA",    v:Number(get("acei_m3")||0), c:CAP.ACEI},
+        {n:"QAD",         v:Number(get("qad_m3")||0),  c:CAP.QAD},
+        {n:"TEXACO WESA", v:Number(get("tex_m3")||0),  c:CAP.TEX},
+        {n:"RBA",         v:Number(get("rba_m3")||0),  c:CAP.RBA},
+        {n:"REACTOR WESA", v:Number(get("reactor_wesa_m3")||reactorWesaGallons(get("reactor_wesa_pulg")||0)), c:REACTOR_WESA_CAP_GAL},
+      ];
+
+      const err = validarTanques(tanques);
+      if(err){
+        console.warn("Fila con error, se omite:", fecha, err);
+        continue;
+      }
+
+      const separadoras = [
+        {n:"BJJ-901", v:Number(get("bjj901_m3h")||0)},
+        {n:"BJJ-902", v:Number(get("bjj902_m3h")||0)},
+        {n:"BJJ-903", v:Number(get("bjj903_m3h")||0)},
+        {n:"BJJ-905", v:Number(get("bjj905_m3h")||0)},
+        {n:"BJJ-906", v:Number(get("bjj906_m3h")||0)},
+        {n:"BJJ-907", v:Number(get("bjj907_m3h")||0)},
+        {n:"BJJ-909", v:Number(get("bjj909_m3h")||0)},
+        {n:"BJJ-910", v:Number(get("bjj910_m3h")||0)},
+        {n:"BJJ-911", v:Number(get("bjj911_m3h")||0)},
+      ];
+
+      const totalProd = Number(get("produccion_total_m3h")||separadoras.reduce((a,s)=>a+s.v,0));
+      const ro901 = Number(get("ro901_m3h")||0);
+      const ro902 = Number(get("ro902_m3h")||0);
+      const senitec = String(get("senitec")||"OFF").toUpperCase() === "ON" ? "ON" : "OFF";
+      const generando = Number(get("generando_mw")||0);
+      const disponible = Number(get("disponible_mw")||0);
+      const reservorio = Number(get("reservorio_pct")||0);
+      const pozoMarillal = String(get("pozo_marillal")||"OFF").toUpperCase()==="ON" ? "ON" : "OFF";
+      const pozoBanco = String(get("pozo_banco")||"OFF").toUpperCase()==="ON" ? "ON" : "OFF";
+      const reactorWesaIn = Number(get("reactor_wesa_pulg")||reactorWesaInchesFromGallons(get("reactor_wesa_m3")||0));
+      const reactorWesaGal = Number(get("reactor_wesa_m3")||reactorWesaGallons(reactorWesaIn));
+      const freqHz = Number(get("frecuencia_hz")||0);
+      const savedAt = String(get("savedat") || new Date().toISOString()).trim() || new Date().toISOString();
+
+      imported.push({ fecha, obs, tanques, separadoras, totalProd, freqHz, ro901, ro902, senitec, generando, disponible, reservorio, pozoMarillal, pozoBanco, reactorWesaIn, reactorWesaGal, savedAt });
+    }
+
+    if(imported.length === 0){
+      alert("No se importó ningún registro válido (revisa capacidades o formato).");
+      return;
+    }
+
+    const registros = loadRegistros();
+    imported.forEach(p=>{
+      const idxR = registros.findIndex(r => r.fecha === p.fecha);
+      const payload = {
+        fecha: p.fecha,
+        obs: p.obs,
+        tanques: p.tanques.map(t=>({n:t.n, v:t.v, c:t.c})),
+        separadoras: p.separadoras.map(s=>({n:s.n, v:s.v})),
+        freqHz: p.freqHz,
+        totalProd: p.totalProd,
+        ro901: p.ro901,
+        ro902: p.ro902,
+        senitec: p.senitec,
+        generando: p.generando,
+        disponible: p.disponible,
+        reservorio: p.reservorio,
+        pozoMarillal: p.pozoMarillal,
+        pozoBanco: p.pozoBanco,
+        reactorWesaIn: p.reactorWesaIn,
+        reactorWesaGal: p.reactorWesaGal,
+        savedAt: p.savedAt
+      };
+      if(idxR >= 0) registros[idxR] = payload;
+      else registros.push(payload);
+    });
+    registros.sort((a,b)=> (a.fecha||"").localeCompare(b.fecha||""));
+    saveRegistros(registros);
+    renderHistorial();
+    renderEmbeddedTrendCharts();
+
+    imported.sort((a,b)=> (b.fecha||"").localeCompare(a.fecha||""));
+    cargarRegistro(imported[0].fecha);
+
+    setStatus("Importados " + imported.length + " registro(s).", true);
+  }
+
+  (function(){
+    const inp = document.getElementById("csvFile");
+    if(!inp) return;
+    inp.addEventListener("change", async ()=>{
+      const f = inp.files && inp.files[0];
+      if(!f) return;
+      const text = await f.text();
+      importCSVText(text);
+    });
+  })();
+
+
+
+  
+  function drawRBATank(tank, x, y, w){
+    if(!tank) return;
+    const cylW = 180;
+    const cylH = 240;
+    const cx = x + (w - cylW)/2;
+
+    drawCylinder3D({
+      x: cx,
+      y: y,
+      w: cylW,
+      h: cylH,
+      fillPct: pct(tank.v, tank.c),
+      name: "RBA",
+      fillColor: "#1d4ed8"
+    });
+  }
+
+
+  function drawReactorWesaTank(inches, x, y, w){
+    const bodyW = 150;
+    const rectH = 170;
+    const pyrH = 78;
+    const totalH = rectH + pyrH;
+    const left = x + (w - bodyW)/2;
+    const top = y;
+    const bottom = top + totalH;
+    const pctFill = pct(reactorWesaGallons(inches), REACTOR_WESA_CAP_GAL);
+
+    // sombra
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = "#000";
+    ctx.beginPath();
+    ctx.ellipse(left + bodyW/2, bottom + 16, bodyW*0.44, 16, 0, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+
+    // vidrio / contorno
+    ctx.save();
+    const glass = ctx.createLinearGradient(left, 0, left+bodyW, 0);
+    glass.addColorStop(0, "rgba(255,255,255,0.18)");
+    glass.addColorStop(0.5, "rgba(255,255,255,0.08)");
+    glass.addColorStop(1, "rgba(255,255,255,0.18)");
+    ctx.fillStyle = glass;
+    ctx.beginPath();
+    ctx.rect(left, top, bodyW, rectH);
+    ctx.moveTo(left, top + rectH);
+    ctx.lineTo(left + bodyW, top + rectH);
+    ctx.lineTo(left + bodyW*0.72, bottom);
+    ctx.lineTo(left + bodyW*0.28, bottom);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.rect(left, top, bodyW, rectH);
+    ctx.moveTo(left, top + rectH);
+    ctx.lineTo(left + bodyW, top + rectH);
+    ctx.lineTo(left + bodyW*0.72, bottom);
+    ctx.lineTo(left + bodyW*0.28, bottom);
+    ctx.closePath();
+    ctx.stroke();
+
+    // líquido
+    // Importante: el volumen de la pirámide (600 gal) siempre está presente.
+    // Las pulgadas ingresadas (0 a 60) representan SOLAMENTE la parte cúbica.
+    const fillColor = (Number(inches)||0) < REACTOR_WESA_LOW_IN ? "#7f1d1d" : "#111111";
+    const nIn = clamp(Number(inches)||0, 0, REACTOR_WESA_MAX_IN);
+    const fillRectH = clamp((nIn / REACTOR_WESA_MAX_IN) * rectH, 0, rectH);
+
+    const liq = ctx.createLinearGradient(left, 0, left+bodyW, 0);
+    liq.addColorStop(0, "rgba(255,255,255,0.12)");
+    liq.addColorStop(0.15, fillColor);
+    liq.addColorStop(0.85, (Number(inches)||0) < REACTOR_WESA_LOW_IN ? "#450a0a" : "#000000");
+    liq.addColorStop(1, "rgba(255,255,255,0.12)");
+    ctx.fillStyle = liq;
+
+    // La pirámide siempre llena
+    ctx.beginPath();
+    ctx.moveTo(left+3, top + rectH);
+    ctx.lineTo(left+bodyW-3, top + rectH);
+    ctx.lineTo(left + bodyW*0.72 - 3, bottom-2);
+    ctx.lineTo(left + bodyW*0.28 + 3, bottom-2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Parte cúbica según pulgadas (0-60)
+    if(fillRectH > 0){
+      ctx.fillRect(left+3, top + rectH - fillRectH, bodyW-6, fillRectH);
+    }
+
+    // nombre y lectura
+    ctx.fillStyle = "rgba(255,255,255,0.96)";
+    ctx.font = "bold 24px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText("REACTOR WESA", left + bodyW/2, top - 12);
+
+    const label = Math.round(pctFill) + "%";
+    ctx.font = "900 28px system-ui";
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = "rgba(0,0,0,0.35)";
+    ctx.strokeText(label, left + bodyW/2, top + rectH*0.45);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(label, left + bodyW/2, top + rectH*0.45);
+
+    ctx.font = "bold 22px system-ui";
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    ctx.fillText((Number(inches)||0).toFixed(1) + " pulg", left + bodyW/2, bottom + 42);
+    ctx.restore();
+  }
+
+
+function drawROCompare(ro901, ro902, x, y, w){
+    const vals = [Number(ro901)||0, Number(ro902)||0];
+    const positivos = vals.filter(v=>v>0);
+    const maxV = Math.max(1, ...(positivos.length ? positivos : [1]));
+    const lowLimit = 2;
+    const barH = 34;
+    const gap = 14;
+
+    ctx.save();
+    ctx.fillStyle="rgba(255,255,255,0.85)";
+    ctx.font="bold 32px system-ui";
+    ctx.textAlign="left";
+    ctx.fillText("Ósmosis – Caudal (m³/h)", x, y-12);
+
+    const drawOne = (label, v, yy)=>{
+      ctx.fillStyle="rgba(255,255,255,0.18)";
+      roundRect(x, yy, w, barH, 12); ctx.fill();
+
+      const isOut = (Number(v)||0) <= 0;
+      const isLow = (Number(v)||0) > 0 && (Number(v)||0) < lowLimit;
+      const bw = !isOut ? (v / maxV) * w : 0;
+
+      ctx.fillStyle = isOut ? "rgba(107,114,128,0.40)" : (isLow ? "rgba(220,38,38,0.55)" : "rgba(255,255,255,0.42)");
+      if(isOut){
+        roundRect(x, yy, w*0.28, barH, 12); ctx.fill();
+      }else{
+        roundRect(x, yy, bw, barH, 12); ctx.fill();
+      }
+
+      ctx.fillStyle="rgba(255,255,255,0.92)";
+      ctx.font="28px system-ui";
+      ctx.textAlign="left";
+      ctx.fillText(label, x+12, yy+barH-9);
+      ctx.textAlign="right";
+      ctx.fillText(isOut ? "Fuera de servicio" : ((Number(v)||0).toFixed(1) + " m³/h"), x+w-12, yy+barH-9);
+      ctx.textAlign="left";
+    };
+
+    drawOne("R/O 901", vals[0], y);
+    drawOne("R/O 902", vals[1], y + barH + gap);
+
+    const lowRO = [];
+    if(Number(ro901) > 0 && Number(ro901) < lowLimit) lowRO.push("R/O 901");
+    if(Number(ro902) > 0 && Number(ro902) < lowLimit) lowRO.push("R/O 902");
+
+    ctx.restore();
+    return lowRO;
+  }
+
+
+  
+  function canvasToBlobHiRes(scale=2){
+    return new Promise((resolve)=>{
+      const cv = document.getElementById("canvas");
+      const tmp = document.createElement("canvas");
+      tmp.width = cv.width * scale;
+      tmp.height = cv.height * scale;
+      const tctx = tmp.getContext("2d");
+      tctx.imageSmoothingEnabled = true;
+      tctx.imageSmoothingQuality = "high";
+      tctx.scale(scale, scale);
+      tctx.drawImage(cv, 0, 0);
+      tmp.toBlob((b)=>resolve(b), "image/png");
+    });
+  }
+
+function abrirWhatsApp(){
+    // Abre WhatsApp con texto precargado (sin número fijo; el operador elige contacto)
+    const fecha = (document.getElementById("fecha")?.value || "").trim();
+    const gen = (document.getElementById("generando")?.value || "").trim();
+    const disp = (document.getElementById("disponible")?.value || "").trim();
+
+    const msg =
+      "REPORTE DIARIO%0A" +
+      (fecha ? ("Fecha: " + fecha + "%0A") : "") +
+      (gen ? ("Generando: " + gen + " MW%0A") : "") +
+      (disp ? ("Disponible: " + disp + " MW%0A") : "") +
+      "";
+
+    const url = "https://wa.me/?text=" + msg;
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+
+
+  function irHistorialTanques(){
+    window.location.href = "./historial.html";
+  }
+
+// init
+  setDefaultDate();
+  fillEmbeddedTrendOptions();
+  renderHistorial();
+  renderEmbeddedTrendCharts();
+
+  // pantalla inicial
+  (function(){
+    const fecha = document.getElementById("fecha").value;
+    drawHeader(fecha, "", 0, 0, 0, "OFF", "OFF");
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.font = "bold 26px system-ui";
+    ctx.fillText("Ingrese lecturas y presione “Generar Imagen + Guardar Día”.", 100, 370);
+  })();
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(console.error);
+  });
+}
+</script>
+</body>
+
+</html>

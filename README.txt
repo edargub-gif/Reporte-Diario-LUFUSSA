@@ -1,0 +1,1 @@
+Sube TODO el contenido a GitHub Pages. Si solo deja acceso directo, normalmente falta subir manifest/sw/icons o el navegador tiene caché vieja.
